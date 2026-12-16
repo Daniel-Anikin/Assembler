@@ -11,7 +11,6 @@ extrn cbreak
 extrn curs_set
 extrn timeout
 extrn getch
-extrn move
 extrn addch
 extrn addstr
 extrn attrset
@@ -171,6 +170,36 @@ main:
     pop rbx
     ret
 
+my_move:
+    mov rax, [window_ptr]
+    test rax, rax
+    jz .error
+
+    cmp edi, 0
+    jl .error
+    cmp esi, 0
+    jl .error
+
+    movzx edx, word [rax + 4]
+    cmp edi, edx
+    jg .error
+
+    movzx edx, word [rax + 6]
+    cmp esi, edx
+    jg .error
+
+    mov word [rax], di
+    mov word [rax + 2], si
+
+    and word [rax + 12], 0FFBFh
+    or word [rax + 12], 20h
+
+    xor eax, eax
+    ret
+
+.error:
+    mov eax, -1
+    ret
 
 draw_cell:
     sub rsp, 8
@@ -180,14 +209,14 @@ draw_cell:
 
     mov edi, [prev_y]
     mov esi, [prev_x]
-    call move
+    call my_move
     mov edi, '#'
     call addch
 
 .draw_current:
     mov edi, ebx
     mov esi, r12d
-    call move
+    call my_move
     mov edi, '@'
     call addch
     call refresh
