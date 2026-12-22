@@ -2,20 +2,22 @@ FASM = fasm
 CC = gcc
 CFLAGS = -Wall -Wextra -O2
 LDFLAGS = -no-pie
-LDLIBS = -lncurses -ltinfo
 
-all: lab_6
+all: queue
 
-lab_6: lab_6.o
-	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+queue: main.o queue.o
+	$(CC) $(LDFLAGS) -o $@ $^
 
-lab_6.o: lab_6.asm
+main.o: main.c queue.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+queue.o: queue.asm
 	$(FASM) $< $@
 
-run: lab_6
-	./lab_6
+run: queue
+	./queue
 
 clean:
-	rm -f lab_6 lab_6.o
+	rm -f queue main.o queue.o
 
 .PHONY: all run clean
