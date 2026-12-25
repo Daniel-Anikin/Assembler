@@ -1,27 +1,32 @@
 #ifndef QUEUE_H
 #define QUEUE_H
 
+typedef struct Node {
+    struct Node *prev;
+    struct Node *next;
+    int value;
+} Node;
+
 typedef struct {
-    int head;       // индекс первого числа
-    int tail;       // индекс для записи следующего числа
-    int count;      // сколько чисел сейчас в очереди
-    int capacity;   // сколько чисел помещается
-    int data[];
-} Queue;
+    Node *head;          // первый узел
+    Node *tail;          // последний узел
+    Node *free_head;     // первый свободный узел
+    int count;
+    int capacity;
+    Node nodes[];
+} List;
 
-Queue *create_queue(int capacity);
-void free_queue(Queue *q);
+List *create_list(int capacity);
+void free_list(List *list);
 
-// Возвращают 1 при успехе и 0, если операция невозможна.
-int push_back(Queue *q, int value);
-int pop_front(Queue *q, int *value);
-int fill_random(Queue *q, int n);
+int push_back(List *list, int value);
+int push_front(List *list, int value);
+int pop_front(List *list, int *value);
+int pop_back(List *list, int *value);
 
-void remove_even(Queue *q);
-int count_even(const Queue *q);
-
-// В массиве odd должно быть место для q->count чисел.
-// Функция возвращает длину полученного списка.
-int get_odd(const Queue *q, int *odd);
+int fill_random(List *list, int n);
+void remove_even(List *list);
+int count_even(const List *list);
+int get_odd(const List *list, int *odd);
 
 #endif

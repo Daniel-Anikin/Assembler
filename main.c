@@ -31,24 +31,24 @@ static int read_int(const char *prompt, int *value)
     }
 }
 
-static void print_queue(const Queue *q)
+static void print_list(const List *list)
 {
-    printf("\nОчередь (%d/%d)  ", q->count, q->capacity);
-    if (q->count == 0) {
-        puts("пуста");
+    printf("\nСписок (%d/%d)  ", list->count, list->capacity);
+    if (list->count == 0) {
+        puts("пуст");
         return;
     }
     putchar('[');
-    for (int i = 0; i < q->count; i++)
-        printf("%s%d", i ? ", " : "", q->data[(q->head + i) % q->capacity]);
+    for (const Node *p = list->head; p; p = p->next)
+        printf("%s%d", p == list->head ? "" : " <-> ", p->value);
     puts("]");
 }
 
 int main(void)
 {
-    Queue *q = create_queue(CAPACITY);
-    if (!q) {
-        puts("Не удалось выделить память для очереди.");
+    List *list = create_list(CAPACITY);
+    if (!list) {
+        puts("Не удалось выделить память для списка.");
         return 1;
     }
     srand(time(NULL));
@@ -60,10 +60,12 @@ int main(void)
     puts("4 - Удалить все чётные числа");
     puts("5 - Подсчитать чётные числа");
     puts("6 - Получить список нечётных чисел");
+    puts("7 - Удалить число с конца");
+    puts("8 - Добавить число в начало");
     puts("0 - Выход");
 
     for (;;) {
-        print_queue(q);
+        print_list(list);
         if (!read_int("Действие > ", &action) || action == 0)
             break;
 
@@ -71,33 +73,33 @@ int main(void)
         case 1:
             if (!read_int("Число > ", &x))
                 goto finish;
-            if (!push_back(q, x))
-                puts("Очередь заполнена.");
+            if (!push_back(list, x))
+                puts("Список заполнен.");
             break;
         case 2:
-            if (pop_front(q, &x))
+            if (pop_front(list, &x))
                 printf("Удалено число %d.\n", x);
             else
-                puts("Очередь пуста.");
+                puts("Список пуст.");
             break;
         case 3:
             if (!read_int("Сколько чисел добавить? ", &n))
                 goto finish;
             if (n <= 0)
                 puts("Количество должно быть положительным.");
-            else if (!fill_random(q, n))
-                printf("Недостаточно места. Свободных мест — %d.\n", q->capacity - q->count);
+            else if (!fill_random(list, n))
+                printf("Недостаточно места. Свободных мест — %d.\n", list->capacity - list->count);
             break;
         case 4:
-            n = q->count;
-            remove_even(q);
-            printf("Удалено чётных чисел — %d.\n", n - q->count);
+            n = list->count;
+            remove_even(list);
+            printf("Удалено чётных чисел — %d.\n", n - list->count);
             break;
         case 5:
-            printf("Количество чётных чисел — %d.\n", count_even(q));
+            printf("Количество чётных чисел — %d.\n", count_even(list));
             break;
         case 6:
-            n = get_odd(q, odd);
+            n = get_odd(list, odd);
             if (n == 0)
                 puts("Нечётных чисел нет.");
             else {
@@ -107,12 +109,24 @@ int main(void)
                 puts("]");
             }
             break;
+        case 7:
+            if (pop_back(list, &x))
+                printf("Удалено число %d.\n", x);
+            else
+                puts("Список пуст.");
+            break;
+        case 8:
+            if (!read_int("Число > ", &x))
+                goto finish;
+            if (!push_front(list, x))
+                puts("Список заполнен.");
+            break;
         default:
-            puts("Выберите пункт от 0 до 6.");
+            puts("Выберите пункт от 0 до 8.");
         }
     }
 
 finish:
-    free_queue(q);
+    free_list(list);
     return 0;
 }
